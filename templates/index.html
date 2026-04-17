@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PassForge — Password Strength Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <!-- Background grid -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">PassForge</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="lang-toggle" id="langToggle" title="Toggle Language">عربي / EN</button>
+      <button class="theme-toggle" id="themeToggle" title="Toggle Theme">☀</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Hero section -->
+    <section class="hero">
+      <div class="hero-eyebrow" data-en="CYBERSECURITY TOOL" data-ar="أداة الأمن السيبراني">CYBERSECURITY TOOL</div>
+      <h1 class="hero-title">
+        <span data-en="Analyze Your" data-ar="حلّل كلمة">Analyze Your</span><br />
+        <span class="title-accent" data-en="Password Strength" data-ar="مرورك">Password Strength</span>
+      </h1>
+      <p class="hero-sub" data-en="Enterprise-grade analysis. Entropy scoring. Real-time feedback." data-ar="تحليل على مستوى المؤسسات. حساب الإنتروبيا. تغذية راجعة فورية.">
+        Enterprise-grade analysis. Entropy scoring. Real-time feedback.
+      </p>
+    </section>
+
+    <!-- Input card -->
+    <section class="input-card">
+      <div class="input-label" data-en="Enter Password" data-ar="أدخل كلمة المرور">Enter Password</div>
+      <div class="input-row">
+        <div class="input-wrapper">
+          <input
+            type="password"
+            id="passwordInput"
+            class="password-input"
+            placeholder="Type your password..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="eye-btn" id="eyeBtn" title="Toggle visibility">
+            <span id="eyeIcon">👁</span>
+          </button>
+        </div>
+        <button class="analyze-btn" id="analyzeBtn">
+          <span class="btn-icon">⚡</span>
+          <span class="btn-text" data-en="Analyze" data-ar="تحليل">Analyze</span>
+        </button>
+      </div>
+
+      <!-- Live strength bar -->
+      <div class="mini-meter" id="miniMeter" aria-hidden="true">
+        <div class="mini-bar" id="miniBar"></div>
+      </div>
+      <div class="mini-label" id="miniLabel"></div>
+    </section>
+
+    <!-- Results panel (hidden until analysis) -->
+    <section class="results-panel" id="resultsPanel" hidden>
+
+      <!-- Score ring + label -->
+      <div class="score-section">
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <circle class="ring-bg" cx="60" cy="60" r="52" />
+            <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="52"
+              stroke-dasharray="326.7" stroke-dashoffset="326.7" />
+          </svg>
+          <div class="score-center">
+            <span class="score-num" id="scoreNum">0</span>
+            <span class="score-slash">/100</span>
+          </div>
+        </div>
+        <div class="score-info">
+          <div class="strength-label" id="strengthLabel">—</div>
+          <div class="strength-label-ar" id="strengthLabelAr" dir="rtl"></div>
+          <div class="entropy-line">
+            <span class="entropy-icon" id="entropyIcon">🔒</span>
+            <span class="entropy-val" id="entropyVal">0.00 bits</span>
+            <span class="entropy-interp" id="entropyInterp"></span>
+          </div>
+          <div class="char-badges" id="charBadges"></div>
+        </div>
+      </div>
+
+      <!-- Strength meter bar -->
+      <div class="meter-wrap">
+        <div class="meter-labels">
+          <span data-en="Weak" data-ar="ضعيف">Weak</span>
+          <span data-en="Fair" data-ar="مقبول">Fair</span>
+          <span data-en="Medium" data-ar="متوسط">Medium</span>
+          <span data-en="Strong" data-ar="قوي">Strong</span>
+          <span data-en="Very Strong" data-ar="قوي جداً">Very Strong</span>
+        </div>
+        <div class="meter-bar">
+          <div class="meter-fill" id="meterFill"></div>
+          <div class="meter-thumb" id="meterThumb"></div>
+        </div>
+      </div>
+
+      <!-- Breakdown grid -->
+      <div class="breakdown-grid" id="breakdownGrid"></div>
+
+      <!-- Issues & Suggestions -->
+      <div class="two-col">
+        <!-- Issues -->
+        <div class="panel issues-panel">
+          <div class="panel-header">
+            <span class="panel-icon">🚨</span>
+            <span class="panel-title" data-en="Issues Found" data-ar="المشكلات المكتشفة">Issues Found</span>
+          </div>
+          <ul class="issues-list" id="issuesList"></ul>
+        </div>
+
+        <!-- Suggestions -->
+        <div class="panel suggestions-panel">
+          <div class="panel-header">
+            <span class="panel-icon">💡</span>
+            <span class="panel-title" data-en="Suggestions" data-ar="الاقتراحات">Suggestions</span>
+            <button class="copy-btn" id="copyBtn" title="Copy suggestions">
+              <span data-en="Copy" data-ar="نسخ">Copy</span>
+            </button>
+          </div>
+          <ul class="suggestions-list" id="suggestionsList"></ul>
+        </div>
+      </div>
+
+      <!-- Common password warning -->
+      <div class="common-warning" id="commonWarning" hidden>
+        <span class="warn-icon">⚠️</span>
+        <span class="warn-text" data-en="This password appears in known breach databases!" data-ar="كلمة المرور هذه موجودة في قواعد بيانات الاختراق المعروفة!">
+          This password appears in known breach databases!
+        </span>
+      </div>
+
+    </section>
+
+    <!-- Tips footer -->
+    <section class="tips-section">
+      <h2 class="tips-title" data-en="Security Tips" data-ar="نصائح الأمان">Security Tips</h2>
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-icon">🎲</div>
+          <div class="tip-text" data-en="Use a passphrase of 4+ random words" data-ar="استخدم عبارة مرور من 4+ كلمات عشوائية">Use a passphrase of 4+ random words</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">🔑</div>
+          <div class="tip-text" data-en="Use a password manager (Bitwarden, 1Password)" data-ar="استخدم مدير كلمات مرور">Use a password manager</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">🔄</div>
+          <div class="tip-text" data-en="Never reuse passwords across sites" data-ar="لا تعيد استخدام كلمة المرور في مواقع مختلفة">Never reuse passwords across sites</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-icon">📱</div>
+          <div class="tip-text" data-en="Enable 2FA wherever possible" data-ar="فعّل المصادقة الثنائية أينما أمكن">Enable 2FA wherever possible</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span data-en="Built with Python · Flask · Cybersecurity principles" data-ar="بُني بـ Python · Flask · مبادئ الأمن السيبراني">
+      Built with Python · Flask · Cybersecurity principles
+    </span>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
